@@ -1,4 +1,4 @@
-# Restaurant Management System
+# Restaurant Management Systema
 
 A comprehensive Java-based restaurant management application that provides functionality for administrators, employees, and customers to manage restaurant operations, including meal management, order processing, and customer loyalty programs.
 
@@ -354,5 +354,4 @@ Possible improvements for the system:
 **Last Updated:** April 2026  
 **Developer:** Restaurant Management Team
 
-#   R e s t a u r a n t - M a n a g e m e n t  
- 
+#
