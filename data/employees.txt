@@ -1,0 +1,4 @@
+e102,pass456,salia,cashier
+e103,pass789,salem,chef
+e104,pass101,sadan,security
+e105,pass112,bosy,bartender

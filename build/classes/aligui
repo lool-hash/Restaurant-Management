@@ -1,0 +1,447 @@
+// File: RestaurantGUI.java
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.List;
+import javax.swing.*;
+
+
+public class RestaurantGUI {
+    private static Admin admin = new Admin("A001", "sara", "sara123", "Sara Admin");
+    private static Employee currentEmployee = null;
+
+    public static void main(String[] args) {
+        FileHandler.initializeFiles();
+        
+        // إنشاء النافذة الرئيسية
+        JFrame frame = new JFrame("Restaurant Management System");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(800, 600);
+        frame.setLayout(new BorderLayout());
+
+        // لوحة تسجيل الدخول
+        JPanel loginPanel = createLoginPanel(frame);
+        frame.add(loginPanel, BorderLayout.CENTER);
+
+        frame.setVisible(true);
+    }
+
+    private static JPanel createLoginPanel(JFrame mainFrame) {
+        JPanel panel = new JPanel(new GridLayout(4, 1, 10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JLabel titleLabel = new JLabel("Restaurant Management System", JLabel.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        panel.add(titleLabel);
+
+        JButton adminBtn = new JButton("Admin Login");
+        adminBtn.addActionListener(e -> showAdminLogin(mainFrame));
+        panel.add(adminBtn);
+
+        JButton employeeBtn = new JButton("Employee Login");
+        employeeBtn.addActionListener(e -> showEmployeeLogin(mainFrame));
+        panel.add(employeeBtn);
+
+        JButton customerBtn = new JButton("Customer Menu");
+        customerBtn.addActionListener(e -> showCustomerMenu(mainFrame));
+        panel.add(customerBtn);
+
+        return panel;
+    }
+
+    private static void showAdminLogin(JFrame mainFrame) {
+        JPanel panel = new JPanel(new GridLayout(3, 2, 10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JLabel userLabel = new JLabel("Username:");
+        JTextField userField = new JTextField();
+        JLabel passLabel = new JLabel("Password:");
+        JPasswordField passField = new JPasswordField();
+
+        panel.add(userLabel);
+        panel.add(userField);
+        panel.add(passLabel);
+        panel.add(passField);
+
+        JButton loginBtn = new JButton("Login");
+        loginBtn.addActionListener(e -> {
+            if (admin.getUsername().equals(userField.getText()) && 
+                admin.getPassword().equals(new String(passField.getPassword()))) {
+                showAdminMenu(mainFrame);
+            } else {
+                JOptionPane.showMessageDialog(mainFrame, "Invalid credentials!");
+            }
+        });
+
+        JButton backBtn = new JButton("Back");
+        backBtn.addActionListener(e -> {
+            mainFrame.getContentPane().removeAll();
+            mainFrame.add(createLoginPanel(mainFrame), BorderLayout.CENTER);
+            mainFrame.revalidate();
+            mainFrame.repaint();
+        });
+
+        panel.add(loginBtn);
+        panel.add(backBtn);
+
+        mainFrame.getContentPane().removeAll();
+        mainFrame.add(panel, BorderLayout.CENTER);
+        mainFrame.revalidate();
+        mainFrame.repaint();
+    }
+
+    private static void showEmployeeLogin(JFrame mainFrame) {
+        JPanel panel = new JPanel(new GridLayout(2, 2, 10, 10));
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JLabel idLabel = new JLabel("Employee ID:");
+        JTextField idField = new JTextField();
+
+        panel.add(idLabel);
+        panel.add(idField);
+
+        JButton loginBtn = new JButton("Login");
+        loginBtn.addActionListener(e -> {
+            List<String> employees = FileHandler.readFromFile("data/employees.txt");
+            for (String empData : employees) {
+                String[] parts = empData.split(",");
+                if (parts.length >= 4 && parts[0].equals(idField.getText())) {
+                    currentEmployee = new Employee(parts[0], parts[1], parts[2], parts[3]);
+                    showEmployeeMenu(mainFrame);
+                    return;
+                }
+            }
+            JOptionPane.showMessageDialog(mainFrame, "Employee not found!");
+        });
+
+        JButton backBtn = new JButton("Back");
+        backBtn.addActionListener(e -> {
+            mainFrame.getContentPane().removeAll();
+            mainFrame.add(createLoginPanel(mainFrame), BorderLayout.CENTER);
+            mainFrame.revalidate();
+            mainFrame.repaint();
+        });
+
+        panel.add(loginBtn);
+        panel.add(backBtn);
+
+        mainFrame.getContentPane().removeAll();
+        mainFrame.add(panel, BorderLayout.CENTER);
+        mainFrame.revalidate();
+        mainFrame.repaint();
+    }
+
+    private static void showAdminMenu(JFrame mainFrame) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JLabel titleLabel = new JLabel("Admin Menu", JLabel.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
+        panel.add(titleLabel, BorderLayout.NORTH);
+
+        JPanel buttonPanel = new JPanel(new GridLayout(0, 2, 10, 10));
+        
+        String[] buttons = {
+            "Add Employee", "Delete Employee", "Update Employee", "List Employees",
+            "Search Employees", "Add Meal", "Delete Meal", "Update Meal",
+            "List Meals", "Generate Reports", "Change Password", "Logout"
+        };
+
+        for (String btnText : buttons) {
+            JButton btn = new JButton(btnText);
+            btn.addActionListener(new AdminButtonListener(mainFrame, btnText));
+            buttonPanel.add(btn);
+        }
+
+        panel.add(new JScrollPane(buttonPanel), BorderLayout.CENTER);
+        
+        mainFrame.getContentPane().removeAll();
+        mainFrame.add(panel, BorderLayout.CENTER);
+        mainFrame.revalidate();
+        mainFrame.repaint();
+    }
+
+    private static void showEmployeeMenu(JFrame mainFrame) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JLabel titleLabel = new JLabel("Employee Menu - " + currentEmployee.getName(), JLabel.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
+        panel.add(titleLabel, BorderLayout.NORTH);
+
+        JPanel buttonPanel = new JPanel(new GridLayout(0, 2, 10, 10));
+        
+        String[] buttons = {
+            "Add Customer", "Delete Customer", "Update Customer", "List Customers",
+            "Search Customers", "Create Order", "Cancel Order", "Generate Bill",
+            "Send Offer", "View My Info", "Logout"
+        };
+
+        for (String btnText : buttons) {
+            JButton btn = new JButton(btnText);
+            btn.addActionListener(new EmployeeButtonListener(mainFrame, btnText));
+            buttonPanel.add(btn);
+        }
+
+        panel.add(new JScrollPane(buttonPanel), BorderLayout.CENTER);
+        
+        mainFrame.getContentPane().removeAll();
+        mainFrame.add(panel, BorderLayout.CENTER);
+        mainFrame.revalidate();
+        mainFrame.repaint();
+    }
+
+    private static void showCustomerMenu(JFrame mainFrame) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
+
+        JLabel titleLabel = new JLabel("Customer Menu", JLabel.CENTER);
+        titleLabel.setFont(new Font("Arial", Font.BOLD, 20));
+        panel.add(titleLabel, BorderLayout.NORTH);
+
+        JPanel buttonPanel = new JPanel(new GridLayout(0, 1, 10, 10));
+        
+        String[] buttons = {
+            "View Menu", "Place Order", "View Loyalty Points", "Back"
+        };
+
+        for (String btnText : buttons) {
+            JButton btn = new JButton(btnText);
+            btn.addActionListener(new CustomerButtonListener(mainFrame, btnText));
+            buttonPanel.add(btn);
+        }
+
+        panel.add(new JScrollPane(buttonPanel), BorderLayout.CENTER);
+        
+        mainFrame.getContentPane().removeAll();
+        mainFrame.add(panel, BorderLayout.CENTER);
+        mainFrame.revalidate();
+        mainFrame.repaint();
+    }
+
+    static class AdminButtonListener implements ActionListener {
+        private JFrame frame;
+        private String action;
+
+        public AdminButtonListener(JFrame frame, String action) {
+            this.frame = frame;
+            this.action = action;
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            switch (action) {
+                case "Add Employee":
+                    showAddEmployeeDialog();
+                    break;
+                case "List Employees":
+                    showListEmployeesDialog();
+                    break;
+                case "Search Employees":
+                    showSearchEmployeesDialog();
+                    break;
+                case "Logout":
+                    frame.getContentPane().removeAll();
+                    frame.add(createLoginPanel(frame), BorderLayout.CENTER);
+                    frame.revalidate();
+                    frame.repaint();
+                    break;
+                // يمكن إضافة المزيد من الحالات هنا
+                default:
+                    JOptionPane.showMessageDialog(frame, action + " feature will be implemented soon!");
+            }
+        }
+
+        private void showAddEmployeeDialog() {
+            JPanel panel = new JPanel(new GridLayout(5, 2, 5, 5));
+            
+            panel.add(new JLabel("Employee ID:"));
+            JTextField idField = new JTextField();
+            panel.add(idField);
+            
+            panel.add(new JLabel("Password:"));
+            JPasswordField passField = new JPasswordField();
+            panel.add(passField);
+            
+            panel.add(new JLabel("Name:"));
+            JTextField nameField = new JTextField();
+            panel.add(nameField);
+            
+            panel.add(new JLabel("Job Title:"));
+            JTextField jobField = new JTextField();
+            panel.add(jobField);
+            
+            int result = JOptionPane.showConfirmDialog(frame, panel, "Add New Employee", 
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            
+            if (result == JOptionPane.OK_OPTION) {
+                Employee employee = new Employee(idField.getText(), 
+                        new String(passField.getPassword()), 
+                        nameField.getText(), 
+                        jobField.getText());
+                FileHandler.writeToFile("data/employees.txt", employee.toString());
+                JOptionPane.showMessageDialog(frame, "Employee added successfully!");
+            }
+        }
+
+        private void showListEmployeesDialog() {
+            List<String> employees = FileHandler.readFromFile("data/employees.txt");
+            StringBuilder sb = new StringBuilder();
+            sb.append("ID\tName\tJob\n");
+            
+            for (String empData : employees) {
+                String[] parts = empData.split(",");
+                if (parts.length >= 4) {
+                    sb.append(parts[0]).append("\t")
+                    .append(parts[2]).append("\t")
+                    .append(parts[3]).append("\n");
+                }
+            }
+            
+            JTextArea textArea = new JTextArea(sb.toString());
+            textArea.setEditable(false);
+            JScrollPane scrollPane = new JScrollPane(textArea);
+            scrollPane.setPreferredSize(new Dimension(500, 300));
+            
+            JOptionPane.showMessageDialog(frame, scrollPane, "Employee List", JOptionPane.PLAIN_MESSAGE);
+        }
+
+        private void showSearchEmployeesDialog() {
+            String searchTerm = JOptionPane.showInputDialog(frame, "Enter search term (ID, Name, or Job):");
+            if (searchTerm != null && !searchTerm.trim().isEmpty()) {
+                admin.searchEmployees(searchTerm);
+            }
+        }
+    }
+
+    static class EmployeeButtonListener implements ActionListener {
+        private JFrame frame;
+        private String action;
+
+        public EmployeeButtonListener(JFrame frame, String action) {
+            this.frame = frame;
+            this.action = action;
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            switch (action) {
+                case "Add Customer":
+                    showAddCustomerDialog();
+                    break;
+                case "List Customers":
+                    showListCustomersDialog();
+                    break;
+                case "Logout":
+                    currentEmployee = null;
+                    frame.getContentPane().removeAll();
+                    frame.add(createLoginPanel(frame), BorderLayout.CENTER);
+                    frame.revalidate();
+                    frame.repaint();
+                    break;
+                default:
+                    JOptionPane.showMessageDialog(frame, action + " feature will be implemented soon!");
+            }
+        }
+
+        private void showAddCustomerDialog() {
+            JPanel panel = new JPanel(new GridLayout(4, 2, 5, 5));
+            
+            panel.add(new JLabel("Customer ID:"));
+            JTextField idField = new JTextField();
+            panel.add(idField);
+            
+            panel.add(new JLabel("Name:"));
+            JTextField nameField = new JTextField();
+            panel.add(nameField);
+            
+            panel.add(new JLabel("Phone:"));
+            JTextField phoneField = new JTextField();
+            panel.add(phoneField);
+            
+            int result = JOptionPane.showConfirmDialog(frame, panel, "Add New Customer", 
+                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            
+            if (result == JOptionPane.OK_OPTION) {
+                Customer customer = new Customer(idField.getText(), 
+                        nameField.getText(), 
+                        phoneField.getText(), 
+                        0);
+                currentEmployee.addCustomer(customer);
+                JOptionPane.showMessageDialog(frame, "Customer added successfully!");
+            }
+        }
+
+        private void showListCustomersDialog() {
+            List<String> customers = FileHandler.readFromFile("data/customers.txt");
+            StringBuilder sb = new StringBuilder();
+            sb.append("ID\tName\tPhone\tPoints\n");
+            
+            for (String custData : customers) {
+                String[] parts = custData.split(",");
+                if (parts.length >= 4) {
+                    sb.append(parts[0]).append("\t")
+                      .append(parts[1]).append("\t")
+                      .append(parts[2]).append("\t")
+                      .append(parts[3]).append("\n");
+                }
+            }
+            
+            JTextArea textArea = new JTextArea(sb.toString());
+            textArea.setEditable(false);
+            JScrollPane scrollPane = new JScrollPane(textArea);
+            scrollPane.setPreferredSize(new Dimension(600, 300));
+            
+            JOptionPane.showMessageDialog(frame, scrollPane, "Customer List", JOptionPane.PLAIN_MESSAGE);
+        }
+    }
+
+    static class CustomerButtonListener implements ActionListener {
+        private JFrame frame;
+        private String action;
+
+        public CustomerButtonListener(JFrame frame, String action) {
+            this.frame = frame;
+            this.action = action;
+        }
+
+        @Override
+        public void actionPerformed(ActionEvent e) {
+            switch (action) {
+                case "View Menu":
+                    showMenuDialog();
+                    break;
+                case "Back":
+                    frame.getContentPane().removeAll();
+                    frame.add(createLoginPanel(frame), BorderLayout.CENTER);
+                    frame.revalidate();
+                    frame.repaint();
+                    break;
+                default:
+                    JOptionPane.showMessageDialog(frame, action + " feature will be implemented soon!");
+            }
+        }
+
+        private void showMenuDialog() {
+            List<String> meals = FileHandler.readFromFile("data/meals.txt");
+            StringBuilder sb = new StringBuilder();
+            sb.append("ID\tName\tPrice\n");
+            
+            for (String mealData : meals) {
+                String[] parts = mealData.split(",");
+                if (parts.length >= 3) {
+                    sb.append(parts[0]).append("\t")
+                      .append(parts[1]).append("\t")
+                      .append(parts[2]).append("\n");
+                }
+            }
+            
+            JTextArea textArea = new JTextArea(sb.toString());
+            textArea.setEditable(false);
+            JScrollPane scrollPane = new JScrollPane(textArea);
+            scrollPane.setPreferredSize(new Dimension(400, 300));
+            
+            JOptionPane.showMessageDialog(frame, scrollPane, "Restaurant Menu", JOptionPane.PLAIN_MESSAGE);
+        }
+    }
+}
